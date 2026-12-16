@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selin's Little Math World — 27 ans</title>
+<style>
+:root{--ink:#302b50;--pink:#ff8eb6;--cream:#fff8ee;--lav:#c9b8ff;--mint:#a9e7d2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#252344;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;display:grid;place-items:center;padding:18px}
+.wrap{width:min(920px,100%);background:var(--cream);border:5px solid #fff;border-radius:18px;box-shadow:0 12px 0 #17162f,0 24px 60px #11112a;overflow:hidden}
+header{padding:18px 22px;background:#f8d9e8;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:4px solid #e8b6d0}
+h1{font-size:clamp(17px,3vw,25px);margin:0}.tag{font-size:12px;background:white;padding:7px 10px;border-radius:20px}
+main{padding:18px}.intro{text-align:center;margin:3px auto 15px;max-width:680px}.intro h2{margin:0 0 7px;font-size:clamp(20px,4vw,30px)}.intro p{margin:0;color:#706985;font-size:13px;line-height:1.6}
+.hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0;font-size:13px}.pill{background:#eee8ff;padding:8px 12px;border-radius:9px}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#aaa4df;border:4px solid #49416f;border-radius:9px;touch-action:pan-y}
+.controls{display:flex;justify-content:center;gap:10px;margin:12px 0}.controls button,.action{font:inherit;font-weight:bold;border:0;border-radius:10px;padding:11px 18px;background:#514879;color:white;box-shadow:0 4px 0 #302947;cursor:pointer}.controls button:active,.action:active{transform:translateY(3px);box-shadow:0 1px 0 #302947}
+.hint{text-align:center;color:#756e85;font-size:12px;margin:10px 0 3px}
+.overlay{position:fixed;inset:0;background:#17152dcc;display:none;place-items:center;padding:18px;z-index:3}.letter{max-width:650px;max-height:88vh;overflow:auto;background:#fff8ee;border:5px solid white;border-radius:16px;padding:clamp(20px,5vw,38px);box-shadow:0 12px 0 #111}.letter h2{text-align:center;margin:0 0 14px;color:#a94e7a}.letter p{line-height:1.75;font-size:14px}.letter button{display:block;margin:20px auto 0}
+footer{text-align:center;font-size:11px;color:#8b8298;padding:0 15px 16px}
+@media(max-width:520px){main{padding:12px}.hud{font-size:11px}.controls button{padding:10px 13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>✦ SELIN'S LITTLE MATH WORLD ✦</h1><span class="tag">LEVEL 27 · BIRTHDAY EDITION</span></header>
+<main>
+<div class="intro"><h2>İyi ki doğdun, Selin! 🤍</h2><p>Une petite aventure rien que pour toi. Résous les équations, récupère les étoiles et atteins le niveau 27 pour découvrir ton message.</p></div>
+<div class="hud"><span class="pill">⭐ Étoiles : <b id="score">0</b> / 7</span><span class="pill">📐 Énigme : <b id="level">1</b> / 3</span><span class="pill">🎂 Niveau : 27</span></div>
+<canvas id="game" width="800" height="390" aria-label="Jeu pixel art de mathématiques"></canvas>
+<div class="controls"><button id="left">◀ Gauche</button><button id="jump">Sauter ⬆</button><button id="right">Droite ▶</button></div>
+<p class="hint">Clavier : ← → pour bouger · Espace pour sauter · Sur téléphone, utilise les boutons.</p>
+</main><footer>Fait avec affection · Une petite équation : Selin + 27 = une infinité de belles choses ✨</footer>
+</div>
+<div class="overlay" id="overlay"><article class="letter"><h2>Joyeux anniversaire ma sœur 🤍</h2><p><b>İyi ki doğdun canım kardeşim!</b></p>
+<p>27 ans déjà… <i>Zaman ne kadar da hızlı geçiyor.</i> On ne voit pas le temps passer, et pourtant, en te regardant aujourd'hui, je mesure tout le chemin que tu as parcouru.</p>
+<p>Aujourd'hui, je veux d'abord remercier <b>Yüce Rabbim</b> d'avoir offert cette chance, parmi des millions, pour toi. Il t'a donné la vie pour que tu sois le plus beau des cadeaux pour ta maman et ton papa, et pour que tu grandisses en accomplissant tes objectifs, pas à pas, en te rendant d'abord fière de toi-même, puis tes parents. <b>Allah'ım seni onlara bağışlasın.</b></p>
+<p>Je sais que parfois, le stress et l'anxiété prennent de la place. Je sais que ta timidité te rend certains moments plus difficiles qu'ils ne le paraissent. Mais ce n'est <b>jamais</b> une raison pour échouer, et tu le prouves chaque jour. Tu es forte, bien plus forte que tu ne le crois, et tu continues de l'être. <b>Allah biliyor</b>, tu as accompli des choses que beaucoup n'accompliront jamais. Et sache une chose : tu trouveras toujours sur ton chemin des personnes qui t'aiment et t'apprécient exactement comme tu es.</p>
+<p>Pour moi, tu as été un cadeau. Une personne mature, avec un cœur en or, qui sait comment agir et qui sait, tant bien que mal, garder son sang-froid quand tout s'agite autour d'elle. Tu ne t'en rends peut-être pas compte, mais c'est rare, et c'est précieux.</p>
+<p><b>Bu dünya geçicidir, kıymetini çok iyi bilelim.</b> Birbirimizi üzmeye, küsmeye değmez. Sen de bunu çok iyi bildiğin için <b>kalbi hoş, fikri hür, vicdanı saf, güzel bir insansın.</b> 🤍</p>
+<p><b>Hep sağlıklı ve neşeli olmanı istiyorum.</b> Que chaque nouvelle année t'apporte la paix du cœur, la réussite et des sourires sincères.</p>
+<p><b>Ne kadar birbirimizi örnek alsak da, ben de seni örnek alıyorum.</b> Parce qu'au fond, tu es un peu moi dans le futur… ou peut-être que je suis toi dans le passé 😊</p>
+<p><b>Nice mutlu, sağlıklı ve huzurlu yıllara, kardeşim.</b> Je t'aime fort. 🎂✨</p>
+<button class="action" id="close">Relire mon aventure ✨</button></article></div>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d'),scoreEl=document.getElementById('score'),levelEl=document.getElementById('level');
+const questions=[{q:'12 × 2 = ?',a:'24',opts:['22','24','26']},{q:'√81 = ?',a:'9',opts:['8','9','10']},{q:'La moitié de 54 = ?',a:'27',opts:['24','27','29']}];
+let x=70,y=285,vy=0,ground=true,score=0,level=0,stars=[],keys={},solved=false;
+const platforms=[{x:0,y:340,w:800,h:50},{x:170,y:275,w:125,h:14},{x:365,y:220,w:125,h:14},{x:575,y:165,w:130,h:14}];
+stars=[{x:220,y:244},{x:260,y:244},{x:410,y:189},{x:455,y:189},{x:620,y:134},{x:665,y:134},{x:745,y:315}];
+function rect(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(x,y,w,h)}
+function draw(){ctx.clearRect(0,0,800,390);let g=ctx.createLinearGradient(0,0,0,390);g.addColorStop(0,'#a8a2df');g.addColorStop(1,'#f5c9dc');ctx.fillStyle=g;ctx.fillRect(0,0,800,390);
+for(let i=0;i<35;i++){let sx=(i*83+21)%800,sy=(i*47+18)%190;rect(sx,sy,3,3,'#fff4c9')}ctx.fillStyle='#fff0b7';ctx.beginPath();ctx.arc(690,65,28,0,7);ctx.fill();
+ctx.fillStyle='#fff9';ctx.font='bold 22px monospace';ctx.fillText('π',85,105);ctx.fillText('∑',330,90);ctx.fillText('∞',520,105);ctx.fillText('√',740,235);
+platforms.forEach((p,i)=>{rect(p.x,p.y,p.w,p.h,i===0?'#514879':'#796aab');rect(p.x,p.y,p.w,4,'#c7b9ef')});
+stars.forEach(s=>{ctx.fillStyle='#ffe77a';ctx.font='24px serif';ctx.fillText('★',s.x-10,s.y+8)});
+rect(x+5,y+5,20,24,'#514879');rect(x+7,y,16,13,'#f2c39f');rect(x+4,y-3,22,8,'#5b3e50');rect(x+8,y+13,5,3,'#302b50');rect(x+18,y+13,5,3,'#302b50');rect(x+7,y+29,7,10,'#ed7fa8');rect(x+17,y+29,7,10,'#ed7fa8');
+ctx.fillStyle='#302b50';ctx.font='bold 17px monospace';ctx.fillText(solved?'Bravo Selin !':'Trouve les étoiles !',18,30);requestAnimationFrame(draw)}draw();
+function update(){if(keys.ArrowLeft||keys.left)x=Math.max(0,x-3.6);if(keys.ArrowRight||keys.right)x=Math.min(770,x+3.6);y+=vy;vy+=.55;ground=false;for(const p of platforms){if(x+27>p.x&&x<p.x+p.w&&y+39>=p.y&&y+39<=p.y+14&&vy>=0){y=p.y-39;vy=0;ground=true}}if(y>390){x=70;y=285;vy=0}stars=stars.filter(s=>{if(Math.abs((x+14)-s.x)<22&&Math.abs((y+18)-s.y)<24){score++;scoreEl.textContent=score;return false}return true});requestAnimationFrame(update)}update();
+function jump(){if(ground){vy=-11;ground=false}}document.addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '){e.preventDefault();jump()}});document.addEventListener('keyup',e=>keys[e.key]=false);
+function hold(id,key){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[key]=false))}hold('left','left');hold('right','right');document.getElementById('jump').addEventListener('pointerdown',jump);
+function quiz(){if(level>=3){document.getElementById('overlay').style.display='grid';return}let q=questions[level],choice=prompt('Petite énigme de prof de maths 💗\n'+q.q+'\n\nChoisis : '+q.opts.join(' / '));if(choice===null)return;if(choice.trim()===q.a){alert('Exactement ! ✨');level++;levelEl.textContent=level;if(level===3){solved=true;document.getElementById('overlay').style.display='grid'}}else alert('Presque ! Réessaie, tu vas y arriver 🤍')}
+c.addEventListener('click',()=>{if(x>560&&y<180)quiz();else if(x>700&&y>270)quiz()});document.getElementById('close').onclick=()=>document.getElementById('overlay').style.display='none';
+</script>
+</body></html>
