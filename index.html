@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pour Ilayda — 20 ans d'étoiles</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+:root{--ink:#39243e;--pink:#ff8fb8;--cream:#fff3df;--purple:#76518d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#211b3c;color:var(--cream);font-family:'VT323',monospace;display:grid;place-items:center;padding:18px}
+.game{width:min(900px,100%);border:4px solid #f8b5ce;background:#30274e;box-shadow:0 0 0 5px #17142a,0 16px 50px #100d20;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 4px 12px}
+h1{font:12px 'Press Start 2P';line-height:1.8;color:#ffc6da;margin:0}.stats{font-size:25px;color:#ffe7a8}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border:3px solid #f8b5ce;background:#8fadd0}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px 2px;flex-wrap:wrap}
+.hint{font-size:22px;color:#f8ddeb}.keys{display:flex;gap:8px}
+button{font:18px 'VT323';color:#fff4e8;background:#805b91;border:2px solid #ffd1e1;padding:8px 14px;cursor:pointer;box-shadow:0 3px #4d365d}
+button:hover{background:#a8759e}button:active{transform:translateY(2px);box-shadow:0 1px #4d365d}
+.overlay{position:fixed;inset:0;background:#171329df;display:grid;place-items:center;padding:20px}
+.panel{max-width:520px;width:100%;text-align:center;background:#392c57;border:4px solid #ffb6d0;padding:28px;box-shadow:0 0 0 5px #171329}
+.panel h2{font:15px/1.8 'Press Start 2P';color:#ffc4d8}.panel p{font-size:27px;line-height:1.25}.panel button{font-size:23px;margin-top:8px}
+.hidden{display:none}.tiny{font-size:18px;color:#d9c4e6}
+@media(max-width:520px){h1{font-size:9px}.stats{font-size:21px}.hint{font-size:19px}.game{padding:9px}}
+</style>
+</head>
+<body>
+<main class="game">
+<header><h1>ILAYDA'S LITTLE WORLD</h1><div class="stats">♡ <span id="count">0</span> / 20</div></header>
+<canvas id="game" width="640" height="360" aria-label="Petit jeu pixel art"></canvas>
+<div class="controls">
+<div class="hint">Attrape les 20 cœurs pour découvrir ton cadeau ♡</div>
+<div class="keys"><button id="left">←</button><button id="jump">SAUT ↑</button><button id="right">→</button></div>
+</div>
+</main>
+<div class="overlay" id="intro"><section class="panel"><h2>JOYEUX ANNIVERSAIRE<br>ILAYDA !</h2><p>Une petite aventure rien que pour toi.<br>Prête à récolter 20 petits cœurs ?</p><p class="tiny">Utilise ← → et espace pour sauter.</p><button id="start">COMMENCER ♡</button></section></div>
+<div class="overlay hidden" id="end"><section class="panel"><h2>20 ANS, ET TOUTE UNE VIE À ÉCRIRE ♡</h2><p>Joyeux anniversaire, mon Ilayda.</p><p>Parmi toutes les étoiles, c'est toujours toi que je choisirais.</p><p>Je te souhaite une vie remplie de bonheur, de douceur et de rêves réalisés.</p><p><strong>Je t'aime. ♡</strong></p><div class="tiny">— Ton joueur préféré</div><button id="again">REJOUER</button></section></div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const countEl=document.getElementById('count');
+const intro=document.getElementById('intro'),end=document.getElementById('end');
+const W=640,H=360,keys={};let player,hearts,got,frame,running=false;
+const platforms=[{x:0,y:318,w:640,h:42},{x:95,y:258,w:125,h:13},{x:280,y:215,w:125,h:13},{x:455,y:260,w:115,h:13},{x:205,y:145,w:115,h:13},{x:390,y:105,w:120,h:13}];
+function reset(){player={x:35,y:280,w:18,h:28,vx:0,vy:0,on:false};got=0;frame=0;hearts=[
+{x:150,y:226},{x:195,y:226},{x:310,y:183},{x:365,y:183},{x:490,y:228},
+{x:535,y:228},{x:235,y:113},{x:280,y:113},{x:425,y:73},{x:475,y:73},
+{x:70,y:292},{x:120,y:292},{x:175,y:292},{x:250,y:292},{x:320,y:292},
+{x:390,y:292},{x:455,y:292},{x:510,y:292},{x:565,y:292},{x:610,y:292}
+].map((p,i)=>({...p,taken:false,phase:i*0.8}));countEl.textContent='0'}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function drawHeart(x,y,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);rect(-6,-4,4,4,'#ffb4d0');rect(2,-4,4,4,'#ffb4d0');rect(-10,0,20,8,'#ff7eae');rect(-6,8,12,4,'#ff7eae');rect(-2,12,4,4,'#ff7eae');rect(-6,0,4,4,'#ffd9e7');ctx.restore()}
+function background(){
+ let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#829dc9');g.addColorStop(1,'#e6a9c2');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ for(let i=0;i<42;i++){let x=(i*97)%W,y=(i*53)%210;rect(x,y,2,2,'#fff0d6')}
+ ctx.fillStyle='#ffe9b7';ctx.beginPath();ctx.arc(540,60,27,0,Math.PI*2);ctx.fill();
+ rect(0,280,640,40,'#738e9a');for(let i=0;i<8;i++){rect(i*90,265+(i%2)*10,55,18,'#789b91')}
+}
+function draw(){
+ background();
+ platforms.forEach(p=>{rect(p.x,p.y,p.w,p.h,'#58456f');rect(p.x,p.y,p.w,4,'#f4b7ce');for(let x=p.x+8;x<p.x+p.w-5;x+=18)rect(x,p.y+6,5,4,'#8e7192')});
+ for(let x=18;x<630;x+=48){rect(x,309,3,9,'#496d5c');rect(x-3,306,4,4,'#ffe6a9');rect(x+3,306,4,4,'#ffb7d1')}
+ hearts.forEach(h=>{if(!h.taken)drawHeart(h.x,h.y+Math.sin(frame*.06+h.phase)*3,.8)});
+ let x=player.x,y=player.y;
+ rect(x+5,y,9,7,'#3b2b3c');rect(x+3,y+5,13,10,'#f3c7a8');rect(x+2,y+4,4,5,'#5b3549');rect(x+13,y+4,4,5,'#5b3549');
+ rect(x+5,y+9,2,2,'#39243e');rect(x+12,y+9,2,2,'#39243e');rect(x+7,y+13,6,2,'#b85d79');
+ rect(x+3,y+16,14,8,'#e77da4');rect(x,y+17,4,8,'#f3c7a8');rect(x+16,y+17,4,8,'#f3c7a8');
+ rect(x+4,y+24,5,4,'#43304e');rect(x+12,y+24,5,4,'#43304e');
+ ctx.font="15px VT323";ctx.fillStyle="#39243e";ctx.fillText("ILAYDA",x-5,y-8);
+}
+function update(){
+ if(!running)return;frame++;
+ player.vx=(keys.ArrowRight||keys.right?2.7:0)-(keys.ArrowLeft||keys.left?2.7:0);
+ if((keys.Space||keys.ArrowUp||keys.jump)&&player.on){player.vy=-8.5;player.on=false}
+ player.vy+=.38;player.x=Math.max(0,Math.min(W-player.w,player.x+player.vx));player.y+=player.vy;player.on=false;
+ platforms.forEach(p=>{if(player.vy>=0&&player.x+player.w>p.x&&player.x<p.x+p.w&&player.y+player.h>=p.y&&player.y+player.h-player.vy<=p.y+5){player.y=p.y-player.h;player.vy=0;player.on=true}});
+ if(player.y>H){player.x=30;player.y=270;player.vy=0}
+ hearts.forEach(h=>{if(!h.taken&&Math.abs((player.x+9)-h.x)<17&&Math.abs((player.y+13)-h.y)<22){h.taken=true;got++;countEl.textContent=got;if(got===20){running=false;setTimeout(()=>end.classList.remove('hidden'),350)}}});
+ draw();requestAnimationFrame(update);
+}
+function start(){reset();intro.classList.add('hidden');end.classList.add('hidden');running=true;update()}
+document.getElementById('start').onclick=start;document.getElementById('again').onclick=start;
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();keys[e.key===' '?'Space':e.key]=true});
+window.addEventListener('keyup',e=>keys[e.key===' '?'Space':e.key]=false);
+function hold(id,key){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[key]=false))}
+hold('left','ArrowLeft');hold('right','ArrowRight');hold('jump','Space');reset();draw();
+</script>
+</body></html>
