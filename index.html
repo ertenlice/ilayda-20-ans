@@ -8,28 +8,28 @@
 <main class="game"><header><h1>ILAYDA'S LITTLE WORLD</h1><div class="stats">♡ <span id="count">0</span> / 30</div></header>
 <div class="stageinfo"><span id="levelname">Niveau 1 · Le jardin des souvenirs</span><span id="levelcount">1 / 4</span></div><div class="track"><div class="fill" id="progress"></div></div>
 <canvas id="game" width="640" height="360" aria-label="Jeu de plateforme : déplace Ilayda pour récolter les cœurs"></canvas>
-<div class="controls"><div class="hint" id="hint">Récolte les 5 cœurs du jardin ♡</div><div class="keys"><button id="left" aria-label="Aller à gauche">←</button><button id="jump" aria-label="Sauter">SAUT ↑</button><button id="right" aria-label="Aller à droite">→</button></div></div><p class="mobile-note">Sur téléphone : utilise les boutons. Sur ordinateur : flèches + espace.</p></main>
+<div class="controls"><div class="hint" id="hint">Récolte les 5 cœurs du jardin ♡</div><div class="keys"><button id="left" aria-label="Aller à gauche">←</button><button id="jump" aria-label="Sauter">SAUT ↑</button><button id="right" aria-label="Aller à droite">→</button><button id="shoot" aria-label="Tirer">TIR ●</button></div></div><p class="mobile-note">Sur téléphone : utilise les boutons. Niveau zombies : TIR. Sur ordinateur : flèches + espace, F pour tirer.</p></main>
 <div class="overlay" id="intro"><section class="panel"><div class="spark">✦ ✧ ✦ ✧ ✦</div><h2>JOYEUX ANNIVERSAIRE<br>ILAYDA !</h2><p>J'ai préparé un petit monde rien que pour toi. Six univers, six défis, et trente cœurs à retrouver : plateformes, lasers et course-poursuite contre les zombies !</p><p class="tiny">Chaque niveau terminé ouvre le suivant. Prête à partir à l'aventure ?</p><button id="start">COMMENCER ♡</button></section></div>
 <div class="overlay hidden" id="levelup"><section class="panel"><div class="spark">✧ ✦ ✧</div><h2 id="leveltitle">NIVEAU TERMINÉ !</h2><p id="leveltext">Tu as retrouvé tous les cœurs de cette étape.</p><button id="next">NIVEAU SUIVANT →</button></section></div>
 <div class="overlay hidden" id="end"><section class="panel"><div class="spark">✦ ✦ ✦ ✦ ✦</div><h2>20 ANS, ET TOUTE UNE VIE À ÉCRIRE ♡</h2><p>Joyeux anniversaire, mon Ilayda.</p><p>Parmi toutes les étoiles, c'est toujours toi que je choisirais.</p><p>Je te souhaite une vie remplie de bonheur, de douceur et de rêves réalisés.</p><p><strong>Je t'aime. ♡</strong></p><div class="tiny">— Ton joueur préféré</div><button id="again">REJOUER</button></section></div>
 <script>
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),countEl=document.getElementById('count'),intro=document.getElementById('intro'),levelup=document.getElementById('levelup'),end=document.getElementById('end');
-const W=640,H=360,keys={};let player,hearts,got=0,level=0,frame=0,running=false,levelGot=0,zombies=[],laserCooldown=0;
+const W=640,H=360,keys={};let player,hearts,got=0,level=0,frame=0,running=false,levelGot=0,zombies=[],laserCooldown=0,playerBullets=[],enemyBullets=[],shootCooldown=0,playerLives=3;
 const worlds=[
 {name:"Le jardin des souvenirs",hint:"Récolte les 5 cœurs du jardin ♡",sky:["#829dc9","#e6a9c2"],ground:"#738e9a",platform:"#58456f",accent:"#f4b7ce",sun:"#ffe9b7",platforms:[{x:0,y:318,w:640,h:42},{x:95,y:258,w:125,h:13},{x:280,y:215,w:125,h:13},{x:455,y:260,w:115,h:13},{x:205,y:145,w:115,h:13},{x:390,y:105,w:120,h:13}],hearts:[{x:150,y:226},{x:335,y:183},{x:500,y:228},{x:260,y:113},{x:450,y:73}]},
 {name:"Le ciel des promesses",hint:"Grimpe dans le ciel et trouve les 5 cœurs ✨",sky:["#4c6b9b","#b5a4d5"],ground:"#5b718e",platform:"#51466f",accent:"#d7c3ff",sun:"#fff0c1",platforms:[{x:0,y:318,w:640,h:42},{x:55,y:265,w:105,h:12},{x:220,y:225,w:105,h:12},{x:390,y:180,w:105,h:12},{x:180,y:125,w:100,h:12},{x:455,y:85,w:120,h:12}],hearts:[{x:105,y:235},{x:270,y:195},{x:440,y:150},{x:230,y:95},{x:510,y:55}]},
 {name:"La forêt des étoiles",hint:"Attention aux plateformes ! Cinq étoiles-cœurs t'attendent 🌙",sky:["#314e67","#8b779c"],ground:"#4d655b",platform:"#405b57",accent:"#c6e4c9",sun:"#ffe7a8",platforms:[{x:0,y:318,w:640,h:42},{x:30,y:270,w:95,h:12},{x:175,y:225,w:90,h:12},{x:330,y:270,w:90,h:12},{x:470,y:205,w:105,h:12},{x:300,y:135,w:105,h:12},{x:90,y:100,w:100,h:12}],hearts:[{x:75,y:240},{x:220,y:195},{x:375,y:240},{x:515,y:175},{x:350,y:105}]},
 {name:"La constellation d'Ilayda",hint:"Dernière étape : rassemble les 5 derniers cœurs 💫",sky:["#171b45","#51416f"],ground:"#34385e",platform:"#39335e",accent:"#e6c6ff",sun:"#fff2c2",platforms:[{x:0,y:318,w:640,h:42},{x:80,y:265,w:90,h:12},{x:245,y:225,w:90,h:12},{x:420,y:265,w:90,h:12},{x:120,y:155,w:90,h:12},{x:320,y:120,w:95,h:12},{x:500,y:85,w:100,h:12}],hearts:[{x:125,y:235},{x:290,y:195},{x:465,y:235},{x:165,y:125},{x:550,y:55}]},
 {name:"Le labyrinthe laser",hint:"Nouveau défi : évite les faisceaux rouges et récupère les 5 cœurs ! ⚡",mode:"laser",sky:["#17132f","#49305f"],ground:"#40345c",platform:"#46365f",accent:"#ff6b9d",sun:"#ffb8d2",platforms:[{x:0,y:318,w:640,h:42},{x:70,y:265,w:110,h:12},{x:245,y:220,w:120,h:12},{x:445,y:265,w:115,h:12},{x:150,y:145,w:110,h:12},{x:380,y:115,w:120,h:12}],hearts:[{x:120,y:235},{x:300,y:190},{x:500,y:235},{x:205,y:115},{x:440,y:85}]},
-{name:"La poursuite des zombies",hint:"Les zombies arrivent ! Fuis-les, saute et récupère les 5 derniers cœurs ! 🧟",mode:"zombies",sky:["#172b35","#52604f"],ground:"#4d5b45",platform:"#43534a",accent:"#b7d88b",sun:"#e7e2ad",platforms:[{x:0,y:318,w:640,h:42},{x:80,y:265,w:105,h:12},{x:250,y:225,w:105,h:12},{x:435,y:265,w:110,h:12},{x:160,y:150,w:100,h:12},{x:390,y:115,w:110,h:12}],hearts:[{x:130,y:235},{x:300,y:195},{x:490,y:235},{x:210,y:120},{x:440,y:85}]}
+{name:"La poursuite des zombies",hint:"Élimine les 5 zombies en leur tirant dessus, tout en évitant leurs projectiles ! 🧟",mode:"zombies",sky:["#172b35","#52604f"],ground:"#4d5b45",platform:"#43534a",accent:"#b7d88b",sun:"#e7e2ad",platforms:[{x:0,y:318,w:640,h:42},{x:80,y:265,w:105,h:12},{x:250,y:225,w:105,h:12},{x:435,y:265,w:110,h:12},{x:160,y:150,w:100,h:12},{x:390,y:115,w:110,h:12}],hearts:[{x:130,y:235},{x:300,y:195},{x:490,y:235},{x:210,y:120},{x:440,y:85}]}
 ];
-function resetPlayer(){player={x:30,y:280,w:18,h:28,vx:0,vy:0,on:false};levelGot=0;frame=0;laserCooldown=0;zombies=worlds[level].mode==='zombies'?[{x:560,y:290,speed:1.05},{x:390,y:290,speed:1.25},{x:220,y:290,speed:0.9}]:[];hearts=worlds[level].hearts.map((p,i)=>({...p,taken:false,phase:i*.8}));}
+function resetPlayer(){player={x:30,y:280,w:18,h:28,vx:0,vy:0,on:false};levelGot=0;frame=0;laserCooldown=0;playerBullets=[];enemyBullets=[];shootCooldown=0;playerLives=3;zombies=worlds[level].mode==='zombies'?[{x:555,y:286,hp:3,cool:45},{x:430,y:286,hp:3,cool:95},{x:305,y:286,hp:3,cool:145},{x:180,y:286,hp:3,cool:195},{x:600,y:180,hp:3,cool:235}]:[];hearts=worlds[level].hearts.map((p,i)=>({...p,taken:false,phase:i*.8}));}
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
 function drawHeart(x,y,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);rect(-6,-4,4,4,'#ffb4d0');rect(2,-4,4,4,'#ffb4d0');rect(-10,0,20,8,'#ff7eae');rect(-6,8,12,4,'#ff7eae');rect(-2,12,4,4,'#ff7eae');rect(-6,0,4,4,'#ffd9e7');ctx.restore()}
 function background(){const w=worlds[level],g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,w.sky[0]);g.addColorStop(1,w.sky[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);for(let i=0;i<45;i++){let x=(i*97+level*31)%W,y=(i*53)%220;rect(x,y,2,2,'#fff0e0')}ctx.fillStyle=w.sun;ctx.beginPath();ctx.arc(540,60,27,0,Math.PI*2);ctx.fill();rect(0,280,640,40,w.ground);for(let i=0;i<8;i++){rect(i*90,265+(i%2)*10,55,18,w.ground)}}
 function draw(){const w=worlds[level];background();w.platforms.forEach(p=>{rect(p.x,p.y,p.w,p.h,w.platform);rect(p.x,p.y,p.w,4,w.accent);for(let x=p.x+8;x<p.x+p.w-5;x+=18)rect(x,p.y+6,5,4,'#ffffff25')});for(let x=18;x<630;x+=48){rect(x,309,3,9,'#496d5c');rect(x-3,306,4,4,'#ffe6a9');rect(x+3,306,4,4,'#ffb7d1')}hearts.forEach(h=>{if(!h.taken)drawHeart(h.x,h.y+Math.sin(frame*.06+h.phase)*3,.8)});
 if(w.mode==='laser'){
-  const active=((frame%180)<112);
+  const active=((frame%600)<300);
   [205,275].forEach((ly,i)=>{const lx=i===0?95:300,lw=i===0?445:245;
     rect(lx,ly,lw,3,active?'#ff477e':'#8c536e');
     if(active){ctx.save();ctx.shadowColor='#ff174f';ctx.shadowBlur=15;rect(lx,ly-2,lw,7,'#ff315f');ctx.restore()}
@@ -38,14 +38,26 @@ if(w.mode==='laser'){
   if(active){ctx.fillStyle='#ff315f';ctx.font='14px VT323';ctx.fillText('LASER ACTIF',255,190)}
 }
 if(w.mode==='zombies'){
+  playerBullets.forEach(b=>rect(b.x,b.y,10,4,'#ffe27a'));
+  enemyBullets.forEach(b=>rect(b.x,b.y,9,4,'#ff6d6d'));
   zombies.forEach(z=>{rect(z.x+4,z.y,12,10,'#b8d58a');rect(z.x+1,z.y+8,18,14,'#547c57');rect(z.x+4,z.y+4,3,3,'#222');rect(z.x+13,z.y+4,3,3,'#222');rect(z.x+5,z.y+21,4,7,'#343c39');rect(z.x+12,z.y+21,4,7,'#343c39');rect(z.x-2,z.y+10,4,7,'#b8d58a');rect(z.x+17,z.y+10,4,7,'#b8d58a')});
-  ctx.fillStyle='#e2edc7';ctx.font='16px VT323';ctx.fillText('FUITE !',520,28);
+  ctx.fillStyle='#e2edc7';ctx.font='16px VT323';ctx.fillText('ÉLIMINE LES ZOMBIES !  PV '+playerLives,420,28);
 }
 let x=player.x,y=player.y;rect(x+5,y,9,7,'#3b2b3c');rect(x+3,y+5,13,10,'#f3c7a8');rect(x+2,y+4,4,5,'#5b3549');rect(x+13,y+4,4,5,'#5b3549');rect(x+5,y+9,2,2,'#39243e');rect(x+12,y+9,2,2,'#39243e');rect(x+7,y+13,6,2,'#b85d79');rect(x+3,y+16,14,8,'#e77da4');rect(x,y+17,4,8,'#f3c7a8');rect(x+16,y+17,4,8,'#f3c7a8');rect(x+4,y+24,5,4,'#43304e');rect(x+12,y+24,5,4,'#43304e');ctx.font="15px VT323";ctx.fillStyle="#39243e";ctx.fillText("ILAYDA",x-5,y-8)}
 function update(){if(!running)return;frame++;player.vx=(keys.ArrowRight?2.8:0)-(keys.ArrowLeft?2.8:0);if((keys.Space||keys.ArrowUp)&&player.on){player.vy=-8.5;player.on=false}player.vy+=.38;player.x=Math.max(0,Math.min(W-player.w,player.x+player.vx));player.y+=player.vy;player.on=false;worlds[level].platforms.forEach(p=>{if(player.vy>=0&&player.x+player.w>p.x&&player.x<p.x+p.w&&player.y+player.h>=p.y&&player.y+player.h-player.vy<=p.y+5){player.y=p.y-player.h;player.vy=0;player.on=true}});if(player.y>H){player.x=25;player.y=270;player.vy=0}
 const world=worlds[level];
+if(world.mode==='zombies'){
+  if(shootCooldown>0)shootCooldown--;
+  if((keys.KeyF||keys.KeyX||keys.Enter)&&shootCooldown===0){playerBullets.push({x:player.x+player.w,y:player.y+13,vx:6});shootCooldown=18}
+  playerBullets.forEach(b=>b.x+=b.vx);playerBullets=playerBullets.filter(b=>b.x<W);
+  zombies.forEach(z=>{z.cool--;if(z.cool<=0){enemyBullets.push({x:z.x,y:z.y+13,vx:-3.2});z.cool=100+Math.floor(Math.random()*45)}});
+  enemyBullets.forEach(b=>b.x+=b.vx);enemyBullets=enemyBullets.filter(b=>b.x>-12);
+  for(const b of [...playerBullets]){const z=zombies.find(z=>Math.abs((z.x+10)-b.x)<14&&Math.abs((z.y+13)-b.y)<18);if(z){z.hp--;playerBullets=playerBullets.filter(q=>q!==b);if(z.hp<=0)zombies=zombies.filter(q=>q!==z)}}
+  const hit=enemyBullets.some(b=>Math.abs(b.x-(player.x+9))<12&&Math.abs(b.y-(player.y+13))<15);
+  if(hit){enemyBullets=[];playerLives--;player.x=25;player.y=280;player.vy=0;if(playerLives<=0){playerLives=3;zombies.forEach((z,i)=>{z.hp=3;z.x=555-i*95});playerBullets=[]}}
+}
 if(world.mode==='laser'){
-  const active=(frame%180)<112;
+  const active=(frame%600)<300;
   if(laserCooldown>0)laserCooldown--;
   if(active&&laserCooldown===0){
     const hit1=player.y+player.h>201&&player.y<214&&player.x+player.w>95&&player.x<540;
@@ -53,17 +65,12 @@ if(world.mode==='laser'){
     if(hit1||hit2){player.x=24;player.y=280;player.vy=0;laserCooldown=55}
   }
 }
-if(world.mode==='zombies'){
-  zombies.forEach(z=>{const target=player.x+player.w/2;z.x+=Math.sign(target-(z.x+10))*z.speed});
-  const caught=zombies.some(z=>Math.abs((z.x+10)-(player.x+player.w/2))<19&&player.y+player.h>z.y+4);
-  if(caught){player.x=24;player.y=280;player.vy=0;zombies.forEach((z,i)=>z.x=560-i*170)}
-}
-hearts.forEach(h=>{if(!h.taken&&Math.abs(player.x+9-h.x)<17&&Math.abs(player.y+13-h.y)<22){h.taken=true;got++;levelGot++;countEl.textContent=got;document.getElementById('progress').style.width=(got/30*100)+'%';if(levelGot===5){running=false;setTimeout(showLevelComplete,250)}}});draw();if(running)requestAnimationFrame(update)}
+hearts.forEach(h=>{if(!h.taken&&Math.abs(player.x+9-h.x)<17&&Math.abs(player.y+13-h.y)<22){h.taken=true;got++;levelGot++;countEl.textContent=got;document.getElementById('progress').style.width=(got/30*100)+'%';if((worlds[level].mode==='zombies'&&zombies.length===0)||(worlds[level].mode!=='zombies'&&levelGot===5)){running=false;setTimeout(showLevelComplete,250)}}});draw();if(running)requestAnimationFrame(update)}
 function showLevelComplete(){if(level===5){end.classList.remove('hidden')}else{document.getElementById('leveltitle').textContent="NIVEAU "+(level+1)+" TERMINÉ !";document.getElementById('leveltext').textContent="Tu as retrouvé les cinq cœurs de "+worlds[level].name+". Le prochain univers t'attend…";document.getElementById('next').textContent="DÉCOUVRIR LE NIVEAU "+(level+2)+" →";levelup.classList.remove('hidden')}}
 function start(){got=0;level=0;countEl.textContent='0';document.getElementById('progress').style.width='0%';intro.classList.add('hidden');levelup.classList.add('hidden');end.classList.add('hidden');loadLevel()}
 function loadLevel(){const w=worlds[level];document.getElementById('levelname').textContent="Niveau "+(level+1)+" · "+w.name;document.getElementById('levelcount').textContent=(level+1)+" / 6";document.getElementById('hint').textContent=w.hint;resetPlayer();running=true;draw();requestAnimationFrame(update)}
 document.getElementById('start').onclick=start;document.getElementById('again').onclick=start;document.getElementById('next').onclick=()=>{level++;levelup.classList.add('hidden');loadLevel()};
 window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();keys[e.key===' '?'Space':e.key]=true});window.addEventListener('keyup',e=>keys[e.key===' '?'Space':e.key]=false);
 function hold(id,key){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture?.(e.pointerId)});['pointerup','pointerleave','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[key]=false))}
-hold('left','ArrowLeft');hold('right','ArrowRight');hold('jump','Space');resetPlayer();draw();
+hold('left','ArrowLeft');hold('right','ArrowRight');hold('jump','Space');hold('shoot','KeyF');resetPlayer();draw();
 </script></body></html>
